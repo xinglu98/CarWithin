@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "sym-cruisym250",
+  "revision": 1,
+  "name": "三阳巡弋250",
+  "engine": "yunmo-v1",
+  "address": "192.168.4.1",
+  "experimental": true
+}

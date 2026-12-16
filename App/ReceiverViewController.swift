@@ -555,6 +555,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
             case .ninebotFiveV1: return .ninebot
             case .ninebotSevenV1: return .ninebotSeven
             case .declaredJPEGV1: return .declaredProtocol
+            case .yunmoV1: return .kove625X
             }
         }
         let index = headUnitOutput.selectedSegmentIndex
@@ -1893,7 +1894,8 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
                 config.eryaVideoPort = UInt16(eryaVideoPortField.text ?? "") ?? 0
                 config.eryaControlPort = UInt16(eryaControlPortField.text ?? "") ?? 0
             }
-            config.motorcycleAddress = (motorcycleAddressField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            config.motorcycleAddress = (importedVehicle?.engine == .yunmoV1 ? importedVehicle?.address : nil)
+                ?? (motorcycleAddressField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             config.motorcycleBluetoothID = UserDefaults.standard.string(forKey: motorcycleBluetoothKey).flatMap(UUID.init(uuidString:))
         }
         if let profile = cfmotoProfile {
