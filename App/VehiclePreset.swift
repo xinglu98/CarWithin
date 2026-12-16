@@ -5,6 +5,7 @@ struct VehiclePreset: Codable, Equatable, Identifiable {
         case ninebotFiveV1 = "ninebot-five-v1"
         case ninebotSevenV1 = "ninebot-seven-v1"
         case declaredJPEGV1 = "declared-jpeg-v1"
+        case yunmoV1 = "yunmo-v1"
 
         var usesDeclaredProtocol: Bool { self == .declaredJPEGV1 }
     }
@@ -77,6 +78,9 @@ struct VehiclePreset: Codable, Equatable, Identifiable {
         case .declaredJPEGV1:
             guard let control = preset.controlPort, let video = preset.videoPort,
                   control > 0, video > 0, preset.declaredSourceCanvas.isSupported else { throw Failure.invalid }
+        case .yunmoV1:
+            guard preset.controlPort == nil, preset.videoPort == nil, preset.sourceCanvas == nil,
+                  preset.protocolRules == nil else { throw Failure.invalid }
         }
         return preset
     }
