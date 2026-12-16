@@ -53,7 +53,7 @@ enum YunmoProtocol {
             guard legacyCompatibility, h[0] == 0x41, length == 513, checksum == 0 else {
                 throw TailingError.protocolFailure("Yunmo 校验失败")
             }
-            diagnostic("Yunmo 已消费兼容辅助帧 0x41 辅助帧，继续接收")
+            diagnostic("Yunmo 已消费兼容辅助帧 0x41，继续接收")
         }
         if slips > 0 { diagnostic("Yunmo resynchronized after \(slips) bytes") }
         return Frame(command: h[0], payload: body)
