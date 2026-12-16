@@ -39,7 +39,7 @@ final class ThinkerRideBLE {
                          .ns150gx25, .wuyangNWG150, .nwt150Pro2025, .zongshenRT150E, .ufr150vvl, .qjSaisai600RS, .cfmoto500SR, .vogeSR150C, .voge250RR,
                          .kove800XEasyConn, .kove450RRHighPerf, .benelli552X2024, .benelli552X2024Test2, .benelli552X2025, .benelli552X2026, .zontes150D,
                          .cfmoto450MT, .cfmoto450NK, .cfmoto675NK, .cfmoto800NKAdvanced, .wuyangNWF150, .storr500, .vogeDS625X]),
-            (.yunmo, [.kove625X, .moriniXCape1200]),
+            (.yunmo, [.kove625X, .symCruisym250, .moriniXCape1200]),
             (.thinkerRide, [.kove450Rally, .kove800X, .kove450R]),
             (.shouqu, [.shouqu, .shouqu5, .shouqu62, .shouqu5JPEG]),
             (.erya, [.koveInstrument, .kove650, .kove450RR]),
@@ -146,8 +146,9 @@ final class ThinkerRideBLE {
         let hex = package.utf8.map { String(format: "%02x", $0) }.joined()
         try expect(EasyConnDiscovery.vogeTXTValue(Data(hex.utf8)) == package
                    && EasyConnDiscovery.vogeTXTValue(Data("10930".utf8)) == "10930", "250RR mDNS TXT values")
-        try expect(MotorcycleProfile.kove625X.transport == .yunmo && MotorcycleProfile.kove450Rally.transport == .thinkerRide, "KOVE transports isolated")
+        try expect(MotorcycleProfile.kove625X.transport == .yunmo && MotorcycleProfile.symCruisym250.transport == .yunmo && MotorcycleProfile.kove450Rally.transport == .thinkerRide, "KOVE transports isolated")
         try expect(MotorcycleProfile.kove625X.menuTitle == MotorcycleProfile.kove625X.title, "verified 625X menu title")
+        try expect(MotorcycleProfile.symCruisym250.width == 800 && MotorcycleProfile.symCruisym250.height == 352 && MotorcycleProfile.symCruisym250.fps == 10 && MotorcycleProfile.symCruisym250.defaultAddress == "192.168.4.1", "SYM Cruisym 250 uses observed Yunmo canvas and endpoint")
         try expect(MotorcycleProfile.kove450RRManIsland2.menuTitle == MotorcycleProfile.kove450RRManIsland2.title, "road-tested 450RR H.264 omits experimental suffix")
         for profile in [MotorcycleProfile.shouqu, .shouqu5, .shouqu5JPEG, .shouqu62, .zontes368G] {
             try expect(profile.menuTitle.hasSuffix(CWL("（实验）")), "unverified or reproducibly unstable instrument remains experimental")
@@ -180,7 +181,7 @@ final class ThinkerRideBLE {
             var bytes = YunmoProtocol.simple(UInt8(command), Data(repeating: 0, count: length))
             bytes[bytes.count - 1] = UInt8(trailer)
             var accepted = true
-            do { _ = try YunmoProtocol.read(kove625X: true) { count in
+            do { _ = try YunmoProtocol.read(legacyCompatibility: true) { count in
                 let chunk = Data(bytes.prefix(count)); bytes.removeFirst(count); return chunk
             } } catch { accepted = false }
             try expect(!accepted, "625X exception requires the observed command, length and zero trailer")
@@ -209,7 +210,7 @@ final class ThinkerRideBLE {
         try ityH264Flow()
         try easyConnQR()
         try socketFlow()
-        try socketFlow(kove625X: true)
+        try socketFlow(legacyCompatibility: true)
         try thinkerFlow()
         print("PASS motorcycle: Erya/Yunmo wire fixtures, bounds, JPEG, BLE framing, TCP negotiation, ACK backpressure, cancellation")
     }
@@ -362,7 +363,7 @@ final class ThinkerRideBLE {
         do { try connection.send(sample) } catch { rejected = true }
         try expect(rejected, "Thinker stopped connection rejects frames")
     }
-    static func socketFlow(kove625X: Bool = false) throws {
+    static func socketFlow(legacyCompatibility: Bool = false) throws {
         let server = try TailingSocket.listening(localIP: "127.0.0.1", port: 8200)
         let peerError = Box<Error?>(nil), frames = Box(0)
         let mayAck = DispatchSemaphore(value: 0), peerDone = DispatchSemaphore(value: 0)
@@ -374,7 +375,7 @@ final class ThinkerRideBLE {
                 try expect(query.command == 0xb0, "TCP dimension query")
                 let mode = try YunmoProtocol.read { try socket.readExactly($0) }
                 try expect(mode.command == 0xa0 && mode.payload == Data([6]), "TCP mode request")
-                if kove625X {
+                if legacyCompatibility {
                     var payload = Data(repeating: 0, count: 513)
                     payload[512] = 0x47 // Reproduces the observed calculated checksum of 0x8e.
                     var auxiliary = YunmoProtocol.simple(0x41, payload)
@@ -383,7 +384,7 @@ final class ThinkerRideBLE {
                     try socket.write(auxiliary)
                 }
                 try socket.write(YunmoProtocol.simple(0x32, Data([0,0,0,0,2,128,1,224])))
-                if kove625X {
+                if legacyCompatibility {
                     try socket.write(YunmoProtocol.simple(0x33, Data()))
                     for _ in 0..<2 {
                         let retry = try YunmoProtocol.read { try socket.readExactly($0, timeout: 4) }
@@ -403,7 +404,7 @@ final class ThinkerRideBLE {
                 _ = try socket.readExactly(1, timeout: 4)
             } catch { peerError.set(error) }
         }
-        let connection = YunmoConnection(kove625X: kove625X, log: { _ in }); defer { connection.close(); server.close() }
+        let connection = YunmoConnection(legacyCompatibility: legacyCompatibility, log: { _ in }); defer { connection.close(); server.close() }
         let size = try connection.start(local: "127.0.0.1", target: "127.0.0.1")
         try expect(size.0 == 640 && size.1 == 480, "TCP negotiated size")
         try connection.send(Data([255,216,255,217])); try connection.send(Data([255,216,255,217]))
