@@ -39,7 +39,7 @@ final class ThinkerRideBLE {
                          .ns150gx25, .wuyangNWG150, .nwt150Pro2025, .zongshenRT150E, .ufr150vvl, .qjSaisai600RS, .cfmoto500SR, .vogeSR150C, .voge250RR,
                          .kove800XEasyConn, .kove450RRHighPerf, .benelli552X2024, .benelli552X2024Test2, .benelli552X2025, .benelli552X2026, .zontes150D,
                          .cfmoto450MT, .cfmoto450NK, .cfmoto675NK, .cfmoto800NKAdvanced, .wuyangNWF150, .storr500, .vogeDS625X]),
-            (.yunmo, [.legacyCompatibility, .symCruisym250, .moriniXCape1200]),
+            (.yunmo, [.kove625X, .symCruisym250, .moriniXCape1200]),
             (.thinkerRide, [.kove450Rally, .kove800X, .kove450R]),
             (.shouqu, [.shouqu, .shouqu5, .shouqu62, .shouqu5JPEG]),
             (.erya, [.koveInstrument, .kove650, .kove450RR]),
@@ -146,8 +146,8 @@ final class ThinkerRideBLE {
         let hex = package.utf8.map { String(format: "%02x", $0) }.joined()
         try expect(EasyConnDiscovery.vogeTXTValue(Data(hex.utf8)) == package
                    && EasyConnDiscovery.vogeTXTValue(Data("10930".utf8)) == "10930", "250RR mDNS TXT values")
-        try expect(MotorcycleProfile.legacyCompatibility.transport == .yunmo && MotorcycleProfile.symCruisym250.transport == .yunmo && MotorcycleProfile.kove450Rally.transport == .thinkerRide, "KOVE transports isolated")
-        try expect(MotorcycleProfile.legacyCompatibility.menuTitle == MotorcycleProfile.legacyCompatibility.title, "verified 625X menu title")
+        try expect(MotorcycleProfile.kove625X.transport == .yunmo && MotorcycleProfile.symCruisym250.transport == .yunmo && MotorcycleProfile.kove450Rally.transport == .thinkerRide, "KOVE transports isolated")
+        try expect(MotorcycleProfile.kove625X.menuTitle == MotorcycleProfile.kove625X.title, "verified 625X menu title")
         try expect(MotorcycleProfile.symCruisym250.width == 800 && MotorcycleProfile.symCruisym250.height == 352 && MotorcycleProfile.symCruisym250.fps == 10 && MotorcycleProfile.symCruisym250.defaultAddress == "192.168.4.1", "SYM Cruisym 250 uses observed Yunmo canvas and endpoint")
         try expect(MotorcycleProfile.kove450RRManIsland2.menuTitle == MotorcycleProfile.kove450RRManIsland2.title, "road-tested 450RR H.264 omits experimental suffix")
         for profile in [MotorcycleProfile.shouqu, .shouqu5, .shouqu5JPEG, .shouqu62, .zontes368G] {
